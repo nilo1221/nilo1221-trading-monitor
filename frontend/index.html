@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Monitor - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #333;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 1.1em;
+        }
+        
+        .referral-banner {
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .referral-label {
+            color: white;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .referral-code {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .referral-info h3 {
+            color: #00d4ff;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .referral-info ul, .referral-info ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .referral-info li {
+            margin: 8px 0;
+            color: #ccc;
+            line-height: 1.4;
+        }
+        
+        .referral-info strong {
+            color: #00ff88;
+        }
+        
+        .referral-note {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 0.9em;
+        }
+        
+        .disclaimer-section {
+            background: rgba(255, 100, 100, 0.1);
+            border: 1px solid rgba(255, 100, 100, 0.3);
+        }
+        
+        .disclaimer-content h3 {
+            color: #ff6b6b;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+        
+        .disclaimer-content p {
+            color: #ccc;
+            font-size: 0.85em;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .test-trading-info {
+            margin-bottom: 20px;
+        }
+        
+        .budget-display {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .budget-item {
+            text-align: center;
+        }
+        
+        .budget-label {
+            display: block;
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .budget-value {
+            display: block;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+        
+        .test-trading-controls {
+            text-align: center;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-title {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+        
+        .hero-cta {
+            display: inline-block;
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .hero-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.6);
+        }
+        
+        .hero-cta.primary {
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+        }
+        
+        .hero-cta.secondary {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero-cta.secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .hero-cta-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        
+        .hero-urgency {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 100, 100, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 100, 100, 0.4);
+        }
+        
+        .hero-urgency p {
+            color: #ff6b6b;
+            font-size: 0.9em;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        /* Sticky Referral Banner */
+        .sticky-referral {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 8px 32px rgba(243, 156, 18, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .sticky-referral .sticky-code {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #fff;
+        }
+        
+        .sticky-referral .sticky-copy {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .sticky-referral .sticky-copy:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .sticky-referral .sticky-close {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.2em;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        
+        .sticky-referral .sticky-close:hover {
+            opacity: 1;
+        }
+        
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95em;
+        }
+        
+        /* Mobile Optimization */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .hero-section {
+                padding: 30px 20px;
+            }
+            
+            .hero-title {
+                font-size: 1.8em;
+            }
+            
+            .hero-subtitle {
+                font-size: 1em;
+            }
+            
+            .hero-cta {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+            
+            .hero-features {
+                gap: 15px;
+            }
+            
+            .hero-feature {
+                font-size: 0.85em;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .referral-banner {
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px;
+            }
+            
+            .referral-code {
+                font-size: 1em;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .subtitle {
+                font-size: 0.9em;
+            }
+        }
+        
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+        
+        body.light-mode .card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        body.light-mode .card h2 {
+            color: #667eea;
+        }
+        
+        body.light-mode .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body.light-mode .referral-banner {
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+        }
+        
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        body.light-mode .theme-toggle {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-overlay .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        /* Pulse animation for referral banner */
+        .referral-banner.pulse {
+            animation: referralPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes referralPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(243, 156, 18, 0.6); }
+        }
+        
+        /* Fade in animation for cards */
+        .card {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Success animation */
+        .success-animation {
+            animation: success 0.5s ease-out;
+        }
+        
+        @keyframes success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Navigation */
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-grid .card:first-child {
+            grid-column: span 2;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+        
+        .price-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .price-symbol {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .price-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .price-change {
+            font-size: 0.9em;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .positive {
+            color: #00ff88;
+        }
+        
+        .negative {
+            color: #ff4757;
+        }
+        
+        .recommendation-card {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+        
+        .buy {
+            background: rgba(0, 255, 136, 0.1);
+            border-left-color: #00ff88;
+        }
+        
+        .sell {
+            background: rgba(255, 71, 87, 0.1);
+            border-left-color: #ff4757;
+        }
+        
+        .hold {
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #ffc107;
+        }
+        
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .recommendation-action {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+        
+        .recommendation-confidence {
+            font-size: 0.9em;
+            color: #888;
+        }
+        
+        .recommendation-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .detail-label {
+            color: #888;
+        }
+        
+        .detail-value {
+            font-weight: bold;
+        }
+        
+        .recommendation-reason {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #aaa;
+            font-style: italic;
+        }
+        
+        .signal-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .signal-buy {
+            background: #00ff88;
+            color: #000;
+        }
+        
+        .signal-sell {
+            background: #ff4757;
+            color: #fff;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 20px 0;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+        
+        .error {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid #ff4757;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .position-size {
+            background: rgba(123, 44, 191, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <h1>🚀 Trading Monitor</h1>
+                    <p class="subtitle">Sistema di monitoraggio e raccomandazioni trading cripto</p>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" id="theme-toggle">🌙</button>
+            </div>
+            <div class="referral-banner pulse">
+                <span class="referral-label">🎁 Usa il nostro referral code Binance:</span>
+                <span class="referral-code">SDNT2GS6</span>
+                <button class="copy-btn" onclick="copyReferral()">📋 Copia</button>
+            </div>
+        </header>
+        
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">🚀 Monitoraggio Trading e Raccomandazioni Cripto</h1>
+                <p class="hero-subtitle">Analisi AI-powered, segnali real-time e gestione automatica del rischio</p>
+                <div class="hero-cta-group">
+                    <a href="https://www.binance.com/en/register?ref=SDNT2GS6" target="_blank" rel="noopener" class="hero-cta primary">🎁 Registrati con Sconto 20%</a>
+                    <button class="hero-cta secondary" onclick="copyReferral()">📋 Copia Code SDNT2GS6</button>
+                </div>
+                <div class="hero-features">
+                    <div class="hero-feature">✅ Strumento Gratuito</div>
+                    <div class="hero-feature">✅ Sconto 10-20% Fee</div>
+                    <div class="hero-feature">✅ Trading Automatico</div>
+                    <div class="hero-feature">✅ 24/7 Monitoraggio</div>
+                </div>
+                <div class="hero-urgency">
+                    <p>⏰ Offerta limitata: Sconto 20% disponibile solo per nuovi utenti</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="nav-bar">
+            <button class="nav-btn active" onclick="showPage('dashboard')" id="nav-dashboard">📊 Dashboard</button>
+            <button class="nav-btn" onclick="showPage('crypto')" id="nav-crypto">₿ Tutte le Cripto</button>
+            <button class="nav-btn" onclick="showPage('test-trading')" id="nav-test-trading">🧪 Trading Test</button>
+            <button class="nav-btn" onclick="showPage('history')" id="nav-history">📜 Storico Trade</button>
+        </nav>
+        
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page-section active">
+        <div style="text-align: center;">
+            <button class="refresh-btn" onclick="loadData()">🔄 Aggiorna Dati</button>
+            <button class="refresh-btn" onclick="toggleAutoTrading()" id="auto-trading-btn" style="background: linear-gradient(90deg, #ff4757, #ff6b81);">🤖 Avvia Auto Trading</button>
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div class="dashboard-grid">
+            <!-- Auto Trading Status -->
+            <div class="card">
+                <h2>🤖 Auto Trading</h2>
+                <div id="auto-trading-status">
+                    <div class="loading">Caricamento stato...</div>
+                </div>
+            </div>
+            
+            <!-- Risk Metrics -->
+            <div class="card">
+                <h2>🛡️ Risk Metrics</h2>
+                <div id="risk-metrics">
+                    <div class="loading">Caricamento metriche...</div>
+                </div>
+            </div>
+            
+            <!-- Trade History -->
+            <div class="card">
+                <h2>📜 Storico Operazioni</h2>
+                <div id="trade-history">
+                    <div class="loading">Caricamento storico...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Prezzi -->
+            <div class="card">
+                <h2>💰 Prezzi Cripto</h2>
+                <div id="prices-container">
+                    <div class="loading">Caricamento prezzi...</div>
+                </div>
+            </div>
+            
+            <!-- Raccomandazioni -->
+            <div class="card">
+                <h2>📊 Raccomandazioni</h2>
+                <div id="recommendations-container">
+                    <div class="loading">Caricamento raccomandazioni...</div>
+                </div>
+            </div>
+            
+            <!-- Segnali -->
+            <div class="card">
+                <h2>🎯 Segnali Trading</h2>
+                <div id="signals-container">
+                    <div class="loading">Caricamento segnali...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Grafico -->
+        <div class="card">
+            <h2>📈 Andamento Prezzi</h2>
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- About Referral -->
+        <div class="card">
+            <h2>🎁 About Referral Binance</h2>
+            <div class="referral-info">
+                <h3>💡 Perché usare il nostro referral code?</h3>
+                <ul>
+                    <li>✅ <strong>Sconto 10-20%</strong> sulle fee di trading</li>
+                    <li>✅ <strong>Bot gratuito</strong> per raccomandazioni trading</li>
+                    <li>✅ <strong>Trading automatico</strong> con gestione rischio</li>
+                    <li>✅ <strong>Monitoraggio 24/7</strong> dei mercati crypto</li>
+                </ul>
+                <h3>🤝 Come funziona?</h3>
+                <ol>
+                    <li>Copia il referral code <strong>SDNT2GS6</strong></li>
+                    <li>Registrati su Binance usando il code</li>
+                    <li>Ricevi subito sconto sulle fee</li>
+                    <li>Usa il nostro bot gratuito per trading</li>
+                </ol>
+                <p class="referral-note">
+                    🎯 <strong>Win-Win:</strong> Tu risparmi sulle fee, noi guadagniamo una piccola commissione che ci permette di mantenere il bot gratuito!
+                </p>
+            </div>
+        </div>
+        </div>
+        
+        <!-- Crypto Page -->
+        <div id="page-crypto" class="page-section">
+            <div class="card">
+                <h2>₿ Tutte le Cripto (Binance)</h2>
+                <div id="crypto-list" class="loading">Caricamento cripto...</div>
+            </div>
+        </div>
+        
+        <!-- Test Trading Page -->
+        <div id="page-test-trading" class="page-section">
+            <div class="card">
+                <h2>🧪 Trading Test (Budget: $10,000)</h2>
+                <div class="test-trading-info">
+                    <div class="budget-display">
+                        <div class="budget-item">
+                            <span class="budget-label">Budget Iniziale:</span>
+                            <span class="budget-value">$10,000</span>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-label">Budget Rimanente:</span>
+                            <span class="budget-value" id="test-balance">$10,000</span>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-label">P&L:</span>
+                            <span class="budget-value" id="test-pnl">$0</span>
+                        </div>
+                    </div>
+                    <div class="test-trading-controls">
+                        <button class="refresh-btn" onclick="resetTestBudget()">🔄 Reset Budget</button>
+                    </div>
+                </div>
+                <div id="test-trading-orders" class="loading">Nessun ordine test eseguito</div>
+            </div>
+        </div>
+        
+        <!-- History Page -->
+        <div id="page-history" class="page-section">
+            <div class="card">
+                <h2>📜 Storico Trade Completo</h2>
+                <div id="full-history" class="loading">Caricamento storico completo...</div>
+            </div>
+        </div>
+        
+        <!-- Disclaimer Section -->
+        <div class="card disclaimer-section">
+            <h2>⚠️ Disclaimer Importante</h2>
+            <div class="disclaimer-content">
+                <h3>⚠️ Avviso sui Rischi del Trading</h3>
+                <p>Il trading di criptovalute comporta rischi significativi e può comportare la perdita dell'intero investimento. I prezzi delle criptovalute sono altamente volatili e possono fluttuare rapidamente a causa di fattori di mercato, politici, normativi o tecnologici.</p>
+                
+                <h3>📊 Performance Passate</h3>
+                <p>Le performance passate non garantiscono risultati futuri. I risultati storici, le raccomandazioni e i segnali di trading presentati in questa piattaforma non sono indicativi di performance future e non devono essere interpretati come tali.</p>
+                
+                <h3>🚫 Non è Consiglio di Investimento</h3>
+                <p>Le informazioni, le raccomandazioni e i segnali forniti da Trading Monitor sono solo a scopo informativo ed educativo. Non costituiscono e non devono essere interpretati come consigli di investimento, finanziari o di trading. Consultare sempre un consulente finanziario qualificato prima di prendere decisioni di investimento.</p>
+                
+                <h3>🔒 Responsabilità</h3>
+                <p>Trading Monitor non è responsabile per eventuali perdite derivanti dall'uso delle informazioni fornite. L'utente è l'unico responsabile delle proprie decisioni di investimento e dei rischi associati.</p>
+                
+                <h3>🌍 Restrizioni Geografiche</h3>
+                <p>Il programma referral Binance non è disponibile in tutti i paesi. I residenti in Nigeria, Singapore, Giappone, Regno Unito, Turchia, Hong Kong, Israele e Italia non possono partecipare al programma referral. Verificare la disponibilità nel proprio paese prima di registrarsi.</p>
+                
+                <h3>✅ Verifica Identità (KYC)</h3>
+                <p>Per partecipare al programma referral e utilizzare i servizi Binance, è necessario completare le procedure di verifica dell'identità (KYC) secondo le normative vigenti.</p>
+            </div>
+        </div>
+        
+        <!-- Sticky Referral Banner -->
+        <div class="sticky-referral" id="sticky-referral">
+            <span class="sticky-code">🎁 SDNT2GS6</span>
+            <button class="sticky-copy" onclick="copyReferral()">Copia</button>
+            <button class="sticky-close" onclick="closeStickyReferral()">✕</button>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let priceChart = null;
+        let autoTradingEnabled = false;
+        
+        async function loadData() {
+            hideError();
+            await Promise.all([
+                loadPrices(),
+                loadRecommendations(),
+                loadSignals(),
+                loadAutoTradingStatus(),
+                loadRiskMetrics(),
+                loadTradeHistory()
+            ]);
+        }
+        
+        async function loadPrices() {
+            try {
+                const response = await fetch(`${API_URL}/api/prices`);
+                const data = await response.json();
+                displayPrices(data.prices.slice(0, 10));
+                updateChart(data.prices.slice(0, 10));
+            } catch (error) {
+                showError('Errore nel caricamento dei prezzi: ' + error.message);
+            }
+        }
+        
+        async function loadRecommendations() {
+            try {
+                const response = await fetch(`${API_URL}/api/recommendations`);
+                const data = await response.json();
+                displayRecommendations(data.recommendations);
+            } catch (error) {
+                showError('Errore nel caricamento delle raccomandazioni: ' + error.message);
+            }
+        }
+        
+        async function loadSignals() {
+            try {
+                const response = await fetch(`${API_URL}/api/signals`);
+                const data = await response.json();
+                displaySignals(data.signals);
+            } catch (error) {
+                showError('Errore nel caricamento dei segnali: ' + error.message);
+            }
+        }
+        
+        async function loadAutoTradingStatus() {
+            try {
+                const response = await fetch(`${API_URL}/api/auto-trading/status`);
+                const data = await response.json();
+                displayAutoTradingStatus(data);
+            } catch (error) {
+                console.error('Errore nel caricamento dello stato auto trading:', error);
+            }
+        }
+        
+        async function loadRiskMetrics() {
+            try {
+                const response = await fetch(`${API_URL}/api/risk-metrics`);
+                const data = await response.json();
+                displayRiskMetrics(data);
+            } catch (error) {
+                console.error('Errore nel caricamento delle metriche di rischio:', error);
+            }
+        }
+        
+        async function loadTradeHistory() {
+            try {
+                const response = await fetch(`${API_URL}/api/auto-trading/history`);
+                const data = await response.json();
+                displayTradeHistory(data.history);
+            } catch (error) {
+                console.error('Errore nel caricamento dello storico:', error);
+            }
+        }
+        
+        async function toggleAutoTrading() {
+            try {
+                const endpoint = autoTradingEnabled ? '/api/auto-trading/stop' : '/api/auto-trading/start';
+                const method = autoTradingEnabled ? 'POST' : 'POST';
+                
+                const response = await fetch(`${API_URL}${endpoint}`, { method });
+                const data = await response.json();
+                
+                autoTradingEnabled = !autoTradingEnabled;
+                updateAutoTradingButton();
+                loadAutoTradingStatus();
+                
+                alert(data.message);
+            } catch (error) {
+                showError('Errore nel cambio stato auto trading: ' + error.message);
+            }
+        }
+        
+        function updateAutoTradingButton() {
+            const btn = document.getElementById('auto-trading-btn');
+            if (autoTradingEnabled) {
+                btn.textContent = '🛑 Ferma Auto Trading';
+                btn.style.background = 'linear-gradient(90deg, #ff4757, #ff6b81)';
+            } else {
+                btn.textContent = '🤖 Avvia Auto Trading';
+                btn.style.background = 'linear-gradient(90deg, #00ff88, #00d4ff)';
+            }
+        }
+        
+        function displayAutoTradingStatus(status) {
+            const container = document.getElementById('auto-trading-status');
+            autoTradingEnabled = status.running;
+            updateAutoTradingButton();
+            
+            container.innerHTML = `
+                <div class="price-display">
+                    <div>
+                        <div class="price-symbol">Stato</div>
+                        <div class="price-change ${status.running ? 'positive' : 'negative'}">
+                            ${status.running ? 'ATTIVO' : 'FERMO'}
+                        </div>
+                    </div>
+                    <div class="price-value">${status.running ? '🟢' : '🔴'}</div>
+                </div>
+                <div class="recommendation-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Total Trades:</span>
+                        <span class="detail-value">${status.total_trades}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Interval:</span>
+                        <span class="detail-value">${status.check_interval_minutes} min</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function displayRiskMetrics(metrics) {
+            const container = document.getElementById('risk-metrics');
+            const riskStatus = metrics.risk_status === 'SAFE' ? 'positive' : 'negative';
+            
+            container.innerHTML = `
+                <div class="price-display">
+                    <div>
+                        <div class="price-symbol">Balance</div>
+                        <div class="price-value">$${metrics.total_balance.toFixed(2)}</div>
+                    </div>
+                    <div class="price-change ${riskStatus}">
+                        ${metrics.risk_status}
+                    </div>
+                </div>
+                <div class="recommendation-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Drawdown:</span>
+                        <span class="detail-value ${metrics.current_drawdown > 5 ? 'negative' : 'positive'}">${metrics.current_drawdown.toFixed(2)}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Daily Trades:</span>
+                        <span class="detail-value">${metrics.daily_trades_count}/${metrics.max_daily_trades}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Peak Balance:</span>
+                        <span class="detail-value">$${metrics.peak_balance.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function displayTradeHistory(history) {
+            const container = document.getElementById('trade-history');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<p style="color: #888; text-align: center;">Nessuna operazione</p>';
+                return;
+            }
+            
+            container.innerHTML = history.slice(-10).reverse().map(trade => `
+                <div class="price-display">
+                    <div>
+                        <span class="signal-badge signal-${trade.action.toLowerCase()}">${trade.action}</span>
+                        <span class="price-symbol">${trade.symbol.replace('USDT', '')}</span>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9em;">${trade.quantity.toFixed(6)} @ $${trade.price.toFixed(2)}</div>
+                        <div style="font-size: 0.8em; color: #888;">${new Date(trade.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function displayPrices(prices) {
+            const container = document.getElementById('prices-container');
+            container.innerHTML = prices.map(price => `
+                <div class="price-display">
+                    <div>
+                        <div class="price-symbol">${price.symbol.replace('USDT', '')}</div>
+                        <div class="price-change ${price.change_percent_24h >= 0 ? 'positive' : 'negative'}">
+                            ${price.change_percent_24h >= 0 ? '+' : ''}${price.change_percent_24h.toFixed(2)}%
+                        </div>
+                    </div>
+                    <div class="price-value">$${parseFloat(price.price).toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+        
+        function displayRecommendations(recommendations) {
+            const container = document.getElementById('recommendations-container');
+            container.innerHTML = recommendations.map(rec => `
+                <div class="recommendation-card ${rec.action.toLowerCase()}">
+                    <div class="recommendation-header">
+                        <span class="recommendation-action">${rec.action}</span>
+                        <span class="recommendation-confidence">Confidenza: ${rec.confidence.toFixed(0)}%</span>
+                    </div>
+                    <div class="recommendation-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Simbolo:</span>
+                            <span class="detail-value">${rec.symbol.replace('USDT', '')}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Position Size:</span>
+                            <span class="detail-value position-size">${rec.position_size}x</span>
+                        </div>
+                        ${rec.target_price ? `
+                        <div class="detail-item">
+                            <span class="detail-label">Target:</span>
+                            <span class="detail-value">$${rec.target_price.toFixed(2)}</span>
+                        </div>
+                        ` : ''}
+                        ${rec.stop_loss ? `
+                        <div class="detail-item">
+                            <span class="detail-label">Stop Loss:</span>
+                            <span class="detail-value">$${rec.stop_loss.toFixed(2)}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="recommendation-reason">${rec.reason}</div>
+                </div>
+            `).join('');
+        }
+        
+        function displaySignals(signals) {
+            const container = document.getElementById('signals-container');
+            if (signals.length === 0) {
+                container.innerHTML = '<p style="color: #888; text-align: center;">Nessun segnale attivo</p>';
+                return;
+            }
+            
+            container.innerHTML = signals.map(signal => `
+                <div class="price-display">
+                    <div>
+                        <span class="signal-badge signal-${signal.signal.toLowerCase()}">${signal.signal}</span>
+                        <span class="price-symbol">${signal.symbol.replace('USDT', '')}</span>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9em; color: #888;">Forza: ${'⭐'.repeat(signal.strength)}</div>
+                        <div class="position-size">Size: ${signal.position_size}x</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateChart(prices) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            if (priceChart) {
+                priceChart.destroy();
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: prices.map(p => p.symbol.replace('USDT', '')),
+                    datasets: [{
+                        label: 'Variazione 24h (%)',
+                        data: prices.map(p => p.change_percent_24h),
+                        backgroundColor: prices.map(p => p.change_percent_24h >= 0 ? 'rgba(0, 255, 136, 0.7)' : 'rgba(255, 71, 87, 0.7)'),
+                        borderColor: prices.map(p => p.change_percent_24h >= 0 ? '#00ff88' : '#ff4757'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#fff'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                color: '#888'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#888'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function copyReferral() {
+            const referralCode = 'SDNT2GS6';
+            const copyBtn = document.querySelector('.copy-btn');
+            
+            // Add success animation
+            copyBtn.classList.add('success-animation');
+            
+            navigator.clipboard.writeText(referralCode).then(() => {
+                alert('Referral code copiato: ' + referralCode);
+            }).catch(err => {
+                console.error('Errore nella copia:', err);
+                // Fallback per browser vecchi
+                const textArea = document.createElement('textarea');
+                textArea.value = referralCode;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Referral code copiato: ' + referralCode);
+            });
+            
+            // Remove animation after completion
+            setTimeout(() => {
+                copyBtn.classList.remove('success-animation');
+            }, 500);
+        }
+        
+        function toggleTheme() {
+            const body = document.body;
+            const toggleBtn = document.getElementById('theme-toggle');
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                toggleBtn.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                toggleBtn.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        
+        // Load saved theme preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-mode');
+            document.getElementById('theme-toggle').textContent = '☀️';
+        }
+        
+        // Page Navigation
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            document.getElementById(`nav-${pageName}`).classList.add('active');
+            
+            // Load page-specific data
+            if (pageName === 'crypto') {
+                loadAllCrypto();
+            } else if (pageName === 'test-trading') {
+                loadTestTrading();
+            } else if (pageName === 'history') {
+                loadFullHistory();
+            }
+        }
+        
+        // Load All Crypto
+        async function loadAllCrypto() {
+            try {
+                const response = await fetch(`${API_URL}/api/all-crypto`);
+                const data = await response.json();
+                const cryptoList = document.getElementById('crypto-list');
+                
+                if (data.crypto && data.crypto.length > 0) {
+                    cryptoList.innerHTML = data.crypto.map(crypto => `
+                        <div class="price-display">
+                            <div class="price-symbol">${crypto.symbol.replace('USDT', '')}</div>
+                            <div class="price-change ${crypto.change_percent_24h >= 0 ? 'positive' : 'negative'}">
+                                ${crypto.change_percent_24h >= 0 ? '+' : ''}${crypto.change_percent_24h.toFixed(2)}%
+                            </div>
+                            <div class="price-value">$${parseFloat(crypto.price).toFixed(2)}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    cryptoList.innerHTML = '<p>Nessuna cripto disponibile</p>';
+                }
+            } catch (error) {
+                document.getElementById('crypto-list').innerHTML = '<p>Errore nel caricamento cripto</p>';
+            }
+        }
+        
+        // Load Test Trading
+        function loadTestTrading() {
+            // Load test trading data from localStorage
+            const testBalance = localStorage.getItem('testBalance') || 10000;
+            const testPnL = localStorage.getItem('testPnL') || 0;
+            const testOrders = JSON.parse(localStorage.getItem('testOrders') || '[]');
+            
+            document.getElementById('test-balance').textContent = `$${parseFloat(testBalance).toFixed(2)}`;
+            document.getElementById('test-pnl').textContent = `$${parseFloat(testPnL).toFixed(2)}`;
+            
+            const ordersDiv = document.getElementById('test-trading-orders');
+            if (testOrders.length > 0) {
+                ordersDiv.innerHTML = testOrders.map(order => `
+                    <div class="price-display">
+                        <div class="price-symbol">${order.symbol}</div>
+                        <div class="price-change ${order.action === 'BUY' ? 'positive' : 'negative'}">
+                            ${order.action}
+                        </div>
+                        <div class="price-value">${order.quantity.toFixed(6)} @ $${order.price.toFixed(2)}</div>
+                        <div style="font-size: 0.8em; color: #888;">${new Date(order.timestamp).toLocaleString()}</div>
+                    </div>
+                `).join('');
+            } else {
+                ordersDiv.innerHTML = '<p>Nessun ordine test eseguito</p>';
+            }
+        }
+        
+        // Reset Test Budget
+        function resetTestBudget() {
+            localStorage.setItem('testBalance', 10000);
+            localStorage.setItem('testPnL', 0);
+            localStorage.setItem('testOrders', JSON.stringify([]));
+            loadTestTrading();
+        }
+        
+        // Close Sticky Referral
+        function closeStickyReferral() {
+            document.getElementById('sticky-referral').style.display = 'none';
+            localStorage.setItem('stickyReferralClosed', 'true');
+        }
+        
+        // Check if sticky referral was previously closed
+        if (localStorage.getItem('stickyReferralClosed') === 'true') {
+            document.getElementById('sticky-referral').style.display = 'none';
+        }
+        
+        // Load Full History
+        async function loadFullHistory() {
+            try {
+                const response = await fetch(`${API_URL}/api/auto-trading/history`);
+                const data = await response.json();
+                const historyList = document.getElementById('full-history');
+                
+                if (data.history && data.history.length > 0) {
+                    historyList.innerHTML = data.history.map(trade => `
+                        <div class="price-display">
+                            <div class="price-symbol">${trade.symbol}</div>
+                            <div class="price-change ${trade.action === 'BUY' ? 'positive' : 'negative'}">
+                                ${trade.action}
+                            </div>
+                            <div class="price-value">${trade.quantity.toFixed(6)} @ $${trade.price.toFixed(2)}</div>
+                            <div style="font-size: 0.8em; color: #888;">${new Date(trade.timestamp).toLocaleString()}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    historyList.innerHTML = '<p>Nessuna operazione registrata</p>';
+                }
+            } catch (error) {
+                historyList.innerHTML = '<p>Errore nel caricamento storico</p>';
+            }
+        }
+        
+        // Load data on page load
+        loadData();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadData, 30000);
+    </script>
+</body>
+</html>
