@@ -1176,28 +1176,34 @@
             const container = document.getElementById('risk-metrics');
             const riskStatus = metrics.risk_status === 'SAFE' ? 'positive' : 'negative';
             
+            const totalBalance = metrics.total_balance !== undefined && metrics.total_balance !== null ? metrics.total_balance : 0;
+            const currentDrawdown = metrics.current_drawdown !== undefined && metrics.current_drawdown !== null ? metrics.current_drawdown : 0;
+            const peakBalance = metrics.peak_balance !== undefined && metrics.peak_balance !== null ? metrics.peak_balance : 0;
+            const dailyTradesCount = metrics.daily_trades_count !== undefined ? metrics.daily_trades_count : 0;
+            const maxDailyTrades = metrics.max_daily_trades !== undefined ? metrics.max_daily_trades : 0;
+            
             container.innerHTML = `
                 <div class="price-display">
                     <div>
                         <div class="price-symbol">Balance</div>
-                        <div class="price-value">$${metrics.total_balance.toFixed(2)}</div>
+                        <div class="price-value">$${totalBalance.toFixed(2)}</div>
                     </div>
                     <div class="price-change ${riskStatus}">
-                        ${metrics.risk_status}
+                        ${metrics.risk_status || 'N/A'}
                     </div>
                 </div>
                 <div class="recommendation-details">
                     <div class="detail-item">
                         <span class="detail-label">Drawdown:</span>
-                        <span class="detail-value ${metrics.current_drawdown > 5 ? 'negative' : 'positive'}">${metrics.current_drawdown.toFixed(2)}%</span>
+                        <span class="detail-value ${currentDrawdown > 5 ? 'negative' : 'positive'}">${currentDrawdown.toFixed(2)}%</span>
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Daily Trades:</span>
-                        <span class="detail-value">${metrics.daily_trades_count}/${metrics.max_daily_trades}</span>
+                        <span class="detail-value">${dailyTradesCount}/${maxDailyTrades}</span>
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Peak Balance:</span>
-                        <span class="detail-value">$${metrics.peak_balance.toFixed(2)}</span>
+                        <span class="detail-value">$${peakBalance.toFixed(2)}</span>
                     </div>
                 </div>
             `;
