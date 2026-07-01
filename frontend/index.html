@@ -996,6 +996,7 @@
     
     <script>
         const API_URL = 'http://localhost:8000';
+        const BINANCE_API = 'https://api.binance.com/api/v3';
         let priceChart = null;
         let autoTradingEnabled = false;
         
@@ -1013,10 +1014,11 @@
         
         async function loadPrices() {
             try {
-                const response = await fetch(`${API_URL}/api/prices`);
+                const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
-                displayPrices(data.prices.slice(0, 10));
-                updateChart(data.prices.slice(0, 10));
+                const cryptoData = data.filter(item => item.symbol.endsWith('USDT')).slice(0, 10);
+                displayPrices(cryptoData);
+                updateChart(cryptoData);
             } catch (error) {
                 showError('Errore nel caricamento dei prezzi: ' + error.message);
             }
@@ -1024,9 +1026,22 @@
         
         async function loadRecommendations() {
             try {
-                const response = await fetch(`${API_URL}/api/recommendations`);
+                const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
-                displayRecommendations(data.recommendations);
+                const cryptoData = data.filter(item => item.symbol.endsWith('USDT'));
+                
+                // Generate simple recommendations based on price change
+                const recommendations = cryptoData
+                    .sort((a, b) => parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent))
+                    .slice(0, 5)
+                    .map(item => ({
+                        symbol: item.symbol.replace('USDT', ''),
+                        action: parseFloat(item.priceChangePercent) > 2 ? 'BUY' : 'HOLD',
+                        reason: `Cambio prezzo 24h: ${item.priceChangePercent}%`,
+                        confidence: Math.min(95, 70 + Math.abs(parseFloat(item.priceChangePercent)))
+                    }));
+                
+                displayRecommendations(recommendations);
             } catch (error) {
                 showError('Errore nel caricamento delle raccomandazioni: ' + error.message);
             }
@@ -1034,9 +1049,23 @@
         
         async function loadSignals() {
             try {
-                const response = await fetch(`${API_URL}/api/signals`);
+                const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
-                displaySignals(data.signals);
+                const cryptoData = data.filter(item => item.symbol.endsWith('USDT'));
+                
+                // Generate trading signals
+                const signals = cryptoData
+                    .filter(item => Math.abs(parseFloat(item.priceChangePercent)) > 1)
+                    .slice(0, 5)
+                    .map(item => ({
+                        symbol: item.symbol.replace('USDT', ''),
+                        signal: parseFloat(item.priceChangePercent) > 0 ? 'LONG' : 'SHORT',
+                        strength: Math.abs(parseFloat(item.priceChangePercent)).toFixed(2),
+                        entry: parseFloat(item.lastPrice).toFixed(2),
+                        timestamp: new Date().toISOString()
+                    }));
+                
+                displaySignals(signals);
             } catch (error) {
                 showError('Errore nel caricamento dei segnali: ' + error.message);
             }
@@ -1044,8 +1073,12 @@
         
         async function loadAutoTradingStatus() {
             try {
-                const response = await fetch(`${API_URL}/api/auto-trading/status`);
-                const data = await response.json();
+                // Generate local status since backend is not available on Vercel
+                const data = {
+                    enabled: false,
+                    status: 'BACKEND NON DISPONIBILE SU VERCEL',
+                    last_run: null
+                };
                 displayAutoTradingStatus(data);
             } catch (error) {
                 console.error('Errore nel caricamento dello stato auto trading:', error);
@@ -1054,8 +1087,15 @@
         
         async function loadRiskMetrics() {
             try {
-                const response = await fetch(`${API_URL}/api/risk-metrics`);
-                const data = await response.json();
+                // Generate local risk metrics
+                const data = {
+                    total_balance: 0,
+                    available_balance: 0,
+                    open_positions: 0,
+                    daily_pnl: 0,
+                    max_drawdown: 0,
+                    status: 'BACKEND NON DISPONIBILE'
+                };
                 displayRiskMetrics(data);
             } catch (error) {
                 console.error('Errore nel caricamento delle metriche di rischio:', error);
@@ -1064,8 +1104,10 @@
         
         async function loadTradeHistory() {
             try {
-                const response = await fetch(`${API_URL}/api/auto-trading/history`);
-                const data = await response.json();
+                // Generate empty history
+                const data = {
+                    history: []
+                };
                 displayTradeHistory(data.history);
             } catch (error) {
                 console.error('Errore nel caricamento dello storico:', error);
@@ -1391,18 +1433,20 @@
         // Load All Crypto
         async function loadAllCrypto() {
             try {
-                const response = await fetch(`${API_URL}/api/all-crypto`);
+                const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
                 const cryptoList = document.getElementById('crypto-list');
                 
-                if (data.crypto && data.crypto.length > 0) {
-                    cryptoList.innerHTML = data.crypto.map(crypto => `
+                const cryptoData = data.filter(item => item.symbol.endsWith('USDT'));
+                
+                if (cryptoData.length > 0) {
+                    cryptoList.innerHTML = cryptoData.map(crypto => `
                         <div class="price-display">
                             <div class="price-symbol">${crypto.symbol.replace('USDT', '')}</div>
-                            <div class="price-change ${crypto.change_percent_24h >= 0 ? 'positive' : 'negative'}">
-                                ${crypto.change_percent_24h >= 0 ? '+' : ''}${crypto.change_percent_24h.toFixed(2)}%
+                            <div class="price-change ${parseFloat(crypto.priceChangePercent) >= 0 ? 'positive' : 'negative'}">
+                                ${parseFloat(crypto.priceChangePercent) >= 0 ? '+' : ''}${parseFloat(crypto.priceChangePercent).toFixed(2)}%
                             </div>
-                            <div class="price-value">$${parseFloat(crypto.price).toFixed(2)}</div>
+                            <div class="price-value">$${parseFloat(crypto.lastPrice).toFixed(2)}</div>
                         </div>
                     `).join('');
                 } else {
