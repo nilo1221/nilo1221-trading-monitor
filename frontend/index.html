@@ -1212,73 +1212,87 @@
         function displayTradeHistory(history) {
             const container = document.getElementById('trade-history');
             
-            if (history.length === 0) {
+            if (!history || history.length === 0) {
                 container.innerHTML = '<p style="color: #888; text-align: center;">Nessuna operazione</p>';
                 return;
             }
             
-            container.innerHTML = history.slice(-10).reverse().map(trade => `
+            container.innerHTML = history.slice(-10).reverse().map(trade => {
+                const quantity = trade.quantity !== undefined && trade.quantity !== null ? trade.quantity : 0;
+                const price = trade.price !== undefined && trade.price !== null ? trade.price : 0;
+                const timestamp = trade.timestamp || new Date().toISOString();
+                
+                return `
                 <div class="price-display">
                     <div>
-                        <span class="signal-badge signal-${trade.action.toLowerCase()}">${trade.action}</span>
-                        <span class="price-symbol">${trade.symbol.replace('USDT', '')}</span>
+                        <span class="signal-badge signal-${trade.action ? trade.action.toLowerCase() : 'unknown'}">${trade.action || 'UNKNOWN'}</span>
+                        <span class="price-symbol">${trade.symbol ? trade.symbol.replace('USDT', '') : 'N/A'}</span>
                     </div>
                     <div>
-                        <div style="font-size: 0.9em;">${trade.quantity.toFixed(6)} @ $${trade.price.toFixed(2)}</div>
-                        <div style="font-size: 0.8em; color: #888;">${new Date(trade.timestamp).toLocaleTimeString()}</div>
+                        <div style="font-size: 0.9em;">${quantity.toFixed(6)} @ $${price.toFixed(2)}</div>
+                        <div style="font-size: 0.8em; color: #888;">${new Date(timestamp).toLocaleTimeString()}</div>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
         
         function displayPrices(prices) {
             const container = document.getElementById('prices-container');
-            container.innerHTML = prices.map(price => `
+            container.innerHTML = prices.map(price => {
+                const changePercent = price.priceChangePercent !== undefined && price.priceChangePercent !== null ? price.priceChangePercent : 0;
+                const lastPrice = price.lastPrice !== undefined && price.lastPrice !== null ? price.lastPrice : 0;
+                
+                return `
                 <div class="price-display">
                     <div>
-                        <div class="price-symbol">${price.symbol.replace('USDT', '')}</div>
-                        <div class="price-change ${price.change_percent_24h >= 0 ? 'positive' : 'negative'}">
-                            ${price.change_percent_24h >= 0 ? '+' : ''}${price.change_percent_24h.toFixed(2)}%
+                        <div class="price-symbol">${price.symbol ? price.symbol.replace('USDT', '') : 'N/A'}</div>
+                        <div class="price-change ${changePercent >= 0 ? 'positive' : 'negative'}">
+                            ${changePercent >= 0 ? '+' : ''}${changePercent.toFixed(2)}%
                         </div>
                     </div>
-                    <div class="price-value">$${parseFloat(price.price).toFixed(2)}</div>
+                    <div class="price-value">$${lastPrice.toFixed(2)}</div>
                 </div>
-            `).join('');
+            `}).join('');
         }
         
         function displayRecommendations(recommendations) {
             const container = document.getElementById('recommendations-container');
-            container.innerHTML = recommendations.map(rec => `
-                <div class="recommendation-card ${rec.action.toLowerCase()}">
+            container.innerHTML = recommendations.map(rec => {
+                const confidence = rec.confidence !== undefined && rec.confidence !== null ? rec.confidence : 0;
+                const targetPrice = rec.target_price !== undefined && rec.target_price !== null ? rec.target_price : null;
+                const stopLoss = rec.stop_loss !== undefined && rec.stop_loss !== null ? rec.stop_loss : null;
+                
+                return `
+                <div class="recommendation-card ${rec.action ? rec.action.toLowerCase() : 'unknown'}">
                     <div class="recommendation-header">
-                        <span class="recommendation-action">${rec.action}</span>
-                        <span class="recommendation-confidence">Confidenza: ${rec.confidence.toFixed(0)}%</span>
+                        <span class="recommendation-action">${rec.action || 'UNKNOWN'}</span>
+                        <span class="recommendation-confidence">Confidenza: ${confidence.toFixed(0)}%</span>
                     </div>
                     <div class="recommendation-details">
                         <div class="detail-item">
                             <span class="detail-label">Simbolo:</span>
-                            <span class="detail-value">${rec.symbol.replace('USDT', '')}</span>
+                            <span class="detail-value">${rec.symbol ? rec.symbol.replace('USDT', '') : 'N/A'}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Position Size:</span>
-                            <span class="detail-value position-size">${rec.position_size}x</span>
+                            <span class="detail-value position-size">${rec.position_size || '1'}x</span>
                         </div>
-                        ${rec.target_price ? `
+                        ${targetPrice ? `
                         <div class="detail-item">
                             <span class="detail-label">Target:</span>
-                            <span class="detail-value">$${rec.target_price.toFixed(2)}</span>
+                            <span class="detail-value">$${targetPrice.toFixed(2)}</span>
                         </div>
                         ` : ''}
-                        ${rec.stop_loss ? `
+                        ${stopLoss ? `
                         <div class="detail-item">
                             <span class="detail-label">Stop Loss:</span>
-                            <span class="detail-value">$${rec.stop_loss.toFixed(2)}</span>
+                            <span class="detail-value">$${stopLoss.toFixed(2)}</span>
                         </div>
                         ` : ''}
                     </div>
-                    <div class="recommendation-reason">${rec.reason}</div>
+                    <div class="recommendation-reason">${rec.reason || 'N/A'}</div>
                 </div>
-            `).join('');
+            `}).join('');
         }
         
         function displaySignals(signals) {
@@ -1476,16 +1490,20 @@
             
             const ordersDiv = document.getElementById('test-trading-orders');
             if (testOrders.length > 0) {
-                ordersDiv.innerHTML = testOrders.map(order => `
+                ordersDiv.innerHTML = testOrders.map(order => {
+                    const quantity = order.quantity !== undefined && order.quantity !== null ? order.quantity : 0;
+                    const price = order.price !== undefined && order.price !== null ? order.price : 0;
+                    
+                    return `
                     <div class="price-display">
-                        <div class="price-symbol">${order.symbol}</div>
+                        <div class="price-symbol">${order.symbol || 'N/A'}</div>
                         <div class="price-change ${order.action === 'BUY' ? 'positive' : 'negative'}">
-                            ${order.action}
+                            ${order.action || 'UNKNOWN'}
                         </div>
-                        <div class="price-value">${order.quantity.toFixed(6)} @ $${order.price.toFixed(2)}</div>
-                        <div style="font-size: 0.8em; color: #888;">${new Date(order.timestamp).toLocaleString()}</div>
+                        <div class="price-value">${quantity.toFixed(6)} @ $${price.toFixed(2)}</div>
+                        <div style="font-size: 0.8em; color: #888;">${new Date(order.timestamp || Date.now()).toLocaleString()}</div>
                     </div>
-                `).join('');
+                `}).join('');
             } else {
                 ordersDiv.innerHTML = '<p>Nessun ordine test eseguito</p>';
             }
@@ -1518,16 +1536,20 @@
                 const historyList = document.getElementById('full-history');
                 
                 if (data.history && data.history.length > 0) {
-                    historyList.innerHTML = data.history.map(trade => `
+                    historyList.innerHTML = data.history.map(trade => {
+                        const quantity = trade.quantity !== undefined && trade.quantity !== null ? trade.quantity : 0;
+                        const price = trade.price !== undefined && trade.price !== null ? trade.price : 0;
+                        
+                        return `
                         <div class="price-display">
-                            <div class="price-symbol">${trade.symbol}</div>
+                            <div class="price-symbol">${trade.symbol || 'N/A'}</div>
                             <div class="price-change ${trade.action === 'BUY' ? 'positive' : 'negative'}">
-                                ${trade.action}
+                                ${trade.action || 'UNKNOWN'}
                             </div>
-                            <div class="price-value">${trade.quantity.toFixed(6)} @ $${trade.price.toFixed(2)}</div>
-                            <div style="font-size: 0.8em; color: #888;">${new Date(trade.timestamp).toLocaleString()}</div>
+                            <div class="price-value">${quantity.toFixed(6)} @ $${price.toFixed(2)}</div>
+                            <div style="font-size: 0.8em; color: #888;">${new Date(trade.timestamp || Date.now()).toLocaleString()}</div>
                         </div>
-                    `).join('');
+                    `}).join('');
                 } else {
                     historyList.innerHTML = '<p>Nessuna operazione registrata</p>';
                 }
