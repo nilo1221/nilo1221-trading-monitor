@@ -1016,7 +1016,7 @@
             try {
                 const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
-                const cryptoData = data.filter(item => item.symbol.endsWith('USDT')).slice(0, 10);
+                const cryptoData = data.filter(item => item.symbol && item.symbol.endsWith('USDT')).slice(0, 10);
                 displayPrices(cryptoData);
                 updateChart(cryptoData);
             } catch (error) {
@@ -1028,10 +1028,11 @@
             try {
                 const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
-                const cryptoData = data.filter(item => item.symbol.endsWith('USDT'));
+                const cryptoData = data.filter(item => item.symbol && item.symbol.endsWith('USDT'));
                 
                 // Generate simple recommendations based on price change
                 const recommendations = cryptoData
+                    .filter(item => item.priceChangePercent !== undefined && item.priceChangePercent !== null)
                     .sort((a, b) => parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent))
                     .slice(0, 5)
                     .map(item => ({
@@ -1051,17 +1052,17 @@
             try {
                 const response = await fetch(`${BINANCE_API}/ticker/24hr`);
                 const data = await response.json();
-                const cryptoData = data.filter(item => item.symbol.endsWith('USDT'));
+                const cryptoData = data.filter(item => item.symbol && item.symbol.endsWith('USDT'));
                 
                 // Generate trading signals
                 const signals = cryptoData
-                    .filter(item => Math.abs(parseFloat(item.priceChangePercent)) > 1)
+                    .filter(item => item.priceChangePercent !== undefined && item.priceChangePercent !== null && Math.abs(parseFloat(item.priceChangePercent)) > 1)
                     .slice(0, 5)
                     .map(item => ({
                         symbol: item.symbol.replace('USDT', ''),
                         signal: parseFloat(item.priceChangePercent) > 0 ? 'LONG' : 'SHORT',
                         strength: Math.abs(parseFloat(item.priceChangePercent)).toFixed(2),
-                        entry: parseFloat(item.lastPrice).toFixed(2),
+                        entry: item.lastPrice ? parseFloat(item.lastPrice).toFixed(2) : '0.00',
                         timestamp: new Date().toISOString()
                     }));
                 
@@ -1437,7 +1438,7 @@
                 const data = await response.json();
                 const cryptoList = document.getElementById('crypto-list');
                 
-                const cryptoData = data.filter(item => item.symbol.endsWith('USDT'));
+                const cryptoData = data.filter(item => item.symbol && item.symbol.endsWith('USDT') && item.lastPrice && item.priceChangePercent);
                 
                 if (cryptoData.length > 0) {
                     cryptoList.innerHTML = cryptoData.map(crypto => `
