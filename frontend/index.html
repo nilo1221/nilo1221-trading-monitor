@@ -1176,9 +1176,9 @@
             const container = document.getElementById('risk-metrics');
             const riskStatus = metrics.risk_status === 'SAFE' ? 'positive' : 'negative';
             
-            const totalBalance = metrics.total_balance !== undefined && metrics.total_balance !== null ? metrics.total_balance : 0;
-            const currentDrawdown = metrics.current_drawdown !== undefined && metrics.current_drawdown !== null ? metrics.current_drawdown : 0;
-            const peakBalance = metrics.peak_balance !== undefined && metrics.peak_balance !== null ? metrics.peak_balance : 0;
+            const totalBalance = parseFloat(metrics.total_balance) || 0;
+            const currentDrawdown = parseFloat(metrics.current_drawdown) || 0;
+            const peakBalance = parseFloat(metrics.peak_balance) || 0;
             const dailyTradesCount = metrics.daily_trades_count !== undefined ? metrics.daily_trades_count : 0;
             const maxDailyTrades = metrics.max_daily_trades !== undefined ? metrics.max_daily_trades : 0;
             
@@ -1218,8 +1218,8 @@
             }
             
             container.innerHTML = history.slice(-10).reverse().map(trade => {
-                const quantity = trade.quantity !== undefined && trade.quantity !== null ? trade.quantity : 0;
-                const price = trade.price !== undefined && trade.price !== null ? trade.price : 0;
+                const quantity = parseFloat(trade.quantity) || 0;
+                const price = parseFloat(trade.price) || 0;
                 const timestamp = trade.timestamp || new Date().toISOString();
                 
                 return `
@@ -1239,8 +1239,8 @@
         function displayPrices(prices) {
             const container = document.getElementById('prices-container');
             container.innerHTML = prices.map(price => {
-                const changePercent = price.priceChangePercent !== undefined && price.priceChangePercent !== null ? price.priceChangePercent : 0;
-                const lastPrice = price.lastPrice !== undefined && price.lastPrice !== null ? price.lastPrice : 0;
+                const changePercent = parseFloat(price.priceChangePercent) || 0;
+                const lastPrice = parseFloat(price.lastPrice) || 0;
                 
                 return `
                 <div class="price-display">
@@ -1258,9 +1258,9 @@
         function displayRecommendations(recommendations) {
             const container = document.getElementById('recommendations-container');
             container.innerHTML = recommendations.map(rec => {
-                const confidence = rec.confidence !== undefined && rec.confidence !== null ? rec.confidence : 0;
-                const targetPrice = rec.target_price !== undefined && rec.target_price !== null ? rec.target_price : null;
-                const stopLoss = rec.stop_loss !== undefined && rec.stop_loss !== null ? rec.stop_loss : null;
+                const confidence = parseFloat(rec.confidence) || 0;
+                const targetPrice = rec.target_price ? parseFloat(rec.target_price) : null;
+                const stopLoss = rec.stop_loss ? parseFloat(rec.stop_loss) : null;
                 
                 return `
                 <div class="recommendation-card ${rec.action ? rec.action.toLowerCase() : 'unknown'}">
@@ -1491,8 +1491,8 @@
             const ordersDiv = document.getElementById('test-trading-orders');
             if (testOrders.length > 0) {
                 ordersDiv.innerHTML = testOrders.map(order => {
-                    const quantity = order.quantity !== undefined && order.quantity !== null ? order.quantity : 0;
-                    const price = order.price !== undefined && order.price !== null ? order.price : 0;
+                    const quantity = parseFloat(order.quantity) || 0;
+                    const price = parseFloat(order.price) || 0;
                     
                     return `
                     <div class="price-display">
@@ -1537,8 +1537,8 @@
                 
                 if (data.history && data.history.length > 0) {
                     historyList.innerHTML = data.history.map(trade => {
-                        const quantity = trade.quantity !== undefined && trade.quantity !== null ? trade.quantity : 0;
-                        const price = trade.price !== undefined && trade.price !== null ? trade.price : 0;
+                        const quantity = parseFloat(trade.quantity) || 0;
+                        const price = parseFloat(trade.price) || 0;
                         
                         return `
                         <div class="price-display">
