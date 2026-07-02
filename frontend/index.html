@@ -697,6 +697,105 @@
             justify-content: space-between;
         }
         
+        /* Trading Form Styles */
+        .trading-form {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: #888;
+        }
+        
+        .form-input {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn.buy {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+        }
+        
+        .action-btn.buy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+        
+        .action-btn.sell {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: #fff;
+        }
+        
+        .action-btn.sell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3);
+        }
+        
+        .form-info {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .form-info p {
+            margin: 0;
+            color: #00ff88;
+            font-size: 0.9em;
+        }
+        
+        .positions-section, .orders-section {
+            margin-top: 20px;
+        }
+        
+        .positions-section h3, .orders-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
         .detail-label {
             color: #888;
         }
@@ -930,7 +1029,7 @@
         <!-- Test Trading Page -->
         <div id="page-test-trading" class="page-section">
             <div class="card">
-                <h2>🧪 Trading Test (Budget: $10,000)</h2>
+                <h2>🧪 Trading Test Manuale (Budget: $10,000)</h2>
                 <div class="test-trading-info">
                     <div class="budget-display">
                         <div class="budget-item">
@@ -942,7 +1041,7 @@
                             <span class="budget-value" id="test-balance">$10,000</span>
                         </div>
                         <div class="budget-item">
-                            <span class="budget-label">P&L:</span>
+                            <span class="budget-label">P&L Totale:</span>
                             <span class="budget-value" id="test-pnl">$0</span>
                         </div>
                     </div>
@@ -950,7 +1049,56 @@
                         <button class="refresh-btn" onclick="resetTestBudget()">🔄 Reset Budget</button>
                     </div>
                 </div>
-                <div id="test-trading-orders" class="loading">Nessun ordine test eseguito</div>
+                
+                <!-- Trading Form -->
+                <div class="trading-form">
+                    <h3>📝 Nuovo Ordine</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Criptovaluta:</label>
+                            <select id="test-crypto-select" class="form-input">
+                                <option value="BTCUSDT">BTC</option>
+                                <option value="ETHUSDT">ETH</option>
+                                <option value="BNBUSDT">BNB</option>
+                                <option value="SOLUSDT">SOL</option>
+                                <option value="XRPUSDT">XRP</option>
+                                <option value="ADAUSDT">ADA</option>
+                                <option value="DOGEUSDT">DOGE</option>
+                                <option value="DOTUSDT">DOT</option>
+                                <option value="MATICUSDT">MATIC</option>
+                                <option value="LINKUSDT">LINK</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Importo ($):</label>
+                            <input type="number" id="test-amount" class="form-input" placeholder="1000" min="1" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Azione:</label>
+                            <div class="action-buttons">
+                                <button class="action-btn buy" onclick="executeTestOrder('BUY')">📈 BUY</button>
+                                <button class="action-btn sell" onclick="executeTestOrder('SELL')">📉 SELL</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-info">
+                        <p id="current-price-info">Prezzo corrente: Caricamento...</p>
+                    </div>
+                </div>
+                
+                <!-- Open Positions -->
+                <div class="positions-section">
+                    <h3>📊 Posizioni Aperte</h3>
+                    <div id="test-positions" class="loading">Nessuna posizione aperta</div>
+                </div>
+                
+                <!-- Order History -->
+                <div class="orders-section">
+                    <h3>📜 Storico Ordini</h3>
+                    <div id="test-trading-orders" class="loading">Nessun ordine eseguito</div>
+                </div>
             </div>
         </div>
         
@@ -1484,10 +1632,12 @@
             const testBalance = localStorage.getItem('testBalance') || 10000;
             const testPnL = localStorage.getItem('testPnL') || 0;
             const testOrders = JSON.parse(localStorage.getItem('testOrders') || '[]');
+            const testPositions = JSON.parse(localStorage.getItem('testPositions') || '[]');
             
             document.getElementById('test-balance').textContent = `$${parseFloat(testBalance).toFixed(2)}`;
             document.getElementById('test-pnl').textContent = `$${parseFloat(testPnL).toFixed(2)}`;
             
+            // Display orders
             const ordersDiv = document.getElementById('test-trading-orders');
             if (testOrders.length > 0) {
                 ordersDiv.innerHTML = testOrders.map(order => {
@@ -1505,15 +1655,183 @@
                     </div>
                 `}).join('');
             } else {
-                ordersDiv.innerHTML = '<p>Nessun ordine test eseguito</p>';
+                ordersDiv.innerHTML = '<p>Nessun ordine eseguito</p>';
+            }
+            
+            // Display open positions
+            const positionsDiv = document.getElementById('test-positions');
+            if (testPositions.length > 0) {
+                positionsDiv.innerHTML = testPositions.map(pos => {
+                    const quantity = parseFloat(pos.quantity) || 0;
+                    const entryPrice = parseFloat(pos.entryPrice) || 0;
+                    const currentPrice = parseFloat(pos.currentPrice) || 0;
+                    const pnl = (currentPrice - entryPrice) * quantity;
+                    const pnlPercent = ((currentPrice - entryPrice) / entryPrice) * 100;
+                    
+                    return `
+                    <div class="price-display">
+                        <div>
+                            <div class="price-symbol">${pos.symbol ? pos.symbol.replace('USDT', '') : 'N/A'}</div>
+                            <div class="price-change ${pnl >= 0 ? 'positive' : 'negative'}">
+                                ${pnl >= 0 ? '+' : ''}${pnlPercent.toFixed(2)}%
+                            </div>
+                        </div>
+                        <div>
+                            <div class="price-value">${quantity.toFixed(6)} @ $${entryPrice.toFixed(2)}</div>
+                            <div style="font-size: 0.8em; color: #888;">P&L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</div>
+                        </div>
+                        <button class="refresh-btn" onclick="closePosition('${pos.symbol}')" style="font-size: 0.8em; padding: 5px 10px;">Chiudi</button>
+                    </div>
+                `}).join('');
+            } else {
+                positionsDiv.innerHTML = '<p>Nessuna posizione aperta</p>';
+            }
+            
+            // Update current price info
+            updateCurrentPriceInfo();
+        }
+        
+        // Execute Test Order
+        async function executeTestOrder(action) {
+            const symbol = document.getElementById('test-crypto-select').value;
+            const amount = parseFloat(document.getElementById('test-amount').value);
+            
+            if (!amount || amount <= 0) {
+                alert('Inserisci un importo valido');
+                return;
+            }
+            
+            const testBalance = parseFloat(localStorage.getItem('testBalance')) || 10000;
+            
+            if (amount > testBalance) {
+                alert('Importo superiore al budget disponibile');
+                return;
+            }
+            
+            try {
+                // Get current price from Binance
+                const response = await fetch(`${BINANCE_API}/ticker/price?symbol=${symbol}`);
+                const data = await response.json();
+                const currentPrice = parseFloat(data.price);
+                const quantity = amount / currentPrice;
+                
+                // Update balance
+                const newBalance = testBalance - amount;
+                localStorage.setItem('testBalance', newBalance);
+                
+                // Save order
+                const testOrders = JSON.parse(localStorage.getItem('testOrders') || '[]');
+                testOrders.push({
+                    symbol: symbol,
+                    action: action,
+                    quantity: quantity,
+                    price: currentPrice,
+                    amount: amount,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('testOrders', JSON.stringify(testOrders));
+                
+                // If BUY, add to positions
+                if (action === 'BUY') {
+                    const testPositions = JSON.parse(localStorage.getItem('testPositions') || '[]');
+                    testPositions.push({
+                        symbol: symbol,
+                        quantity: quantity,
+                        entryPrice: currentPrice,
+                        currentPrice: currentPrice,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('testPositions', JSON.stringify(testPositions));
+                }
+                
+                // Update UI
+                loadTestTrading();
+                alert(`Ordine ${action} eseguito: ${quantity.toFixed(6)} ${symbol.replace('USDT', '')} @ $${currentPrice.toFixed(2)}`);
+                
+            } catch (error) {
+                console.error('Error executing order:', error);
+                alert('Errore nell\'esecuzione dell\'ordine');
             }
         }
+        
+        // Close Position
+        async function closePosition(symbol) {
+            const testPositions = JSON.parse(localStorage.getItem('testPositions') || '[]');
+            const positionIndex = testPositions.findIndex(pos => pos.symbol === symbol);
+            
+            if (positionIndex === -1) {
+                alert('Posizione non trovata');
+                return;
+            }
+            
+            const position = testPositions[positionIndex];
+            
+            try {
+                // Get current price from Binance
+                const response = await fetch(`${BINANCE_API}/ticker/price?symbol=${symbol}`);
+                const data = await response.json();
+                const currentPrice = parseFloat(data.price);
+                
+                // Calculate P&L
+                const pnl = (currentPrice - position.entryPrice) * position.quantity;
+                const testBalance = parseFloat(localStorage.getItem('testBalance')) || 10000;
+                const newBalance = testBalance + (position.quantity * currentPrice);
+                
+                // Update balance and P&L
+                localStorage.setItem('testBalance', newBalance);
+                const testPnL = parseFloat(localStorage.getItem('testPnL')) || 0;
+                localStorage.setItem('testPnL', testPnL + pnl);
+                
+                // Remove position
+                testPositions.splice(positionIndex, 1);
+                localStorage.setItem('testPositions', JSON.stringify(testPositions));
+                
+                // Add closing order
+                const testOrders = JSON.parse(localStorage.getItem('testOrders') || '[]');
+                testOrders.push({
+                    symbol: symbol,
+                    action: 'SELL',
+                    quantity: position.quantity,
+                    price: currentPrice,
+                    amount: position.quantity * currentPrice,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('testOrders', JSON.stringify(testOrders));
+                
+                // Update UI
+                loadTestTrading();
+                alert(`Posizione chiusa: ${position.quantity.toFixed(6)} ${symbol.replace('USDT', '')} @ $${currentPrice.toFixed(2)} | P&L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`);
+                
+            } catch (error) {
+                console.error('Error closing position:', error);
+                alert('Errore nella chiusura della posizione');
+            }
+        }
+        
+        // Update Current Price Info
+        async function updateCurrentPriceInfo() {
+            const symbol = document.getElementById('test-crypto-select').value;
+            const priceInfo = document.getElementById('current-price-info');
+            
+            try {
+                const response = await fetch(`${BINANCE_API}/ticker/price?symbol=${symbol}`);
+                const data = await response.json();
+                const price = parseFloat(data.price);
+                priceInfo.textContent = `Prezzo corrente: $${price.toFixed(2)}`;
+            } catch (error) {
+                priceInfo.textContent = 'Prezzo corrente: Errore caricamento';
+            }
+        }
+        
+        // Update price when crypto selection changes
+        document.getElementById('test-crypto-select').addEventListener('change', updateCurrentPriceInfo);
         
         // Reset Test Budget
         function resetTestBudget() {
             localStorage.setItem('testBalance', 10000);
             localStorage.setItem('testPnL', 0);
             localStorage.setItem('testOrders', JSON.stringify([]));
+            localStorage.setItem('testPositions', JSON.stringify([]));
             loadTestTrading();
         }
         
